@@ -1,9 +1,8 @@
-import { createRoot } from "react-dom/client";
-import { StrictMode, useEffect, useRef, useState } from "react";
-import { Header, Footer, Spacer } from './util/common';
+import { useState, useEffect } from "react";
+import { Spacer, Spinner } from './util/common';
 import { TextInputControl, NumberInputControl, 
     SelectionControl, SubmitBtnControl } from "./util/formcontrols";
-import loadDisciplines from "./scripts/loaddisciplines";
+import { getDisciplines } from "./scripts/loaddisciplines";
 import createFactoid from "./scripts/createfactoid";
 
 import Markdown from "react-markdown";
@@ -11,15 +10,16 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import 'katex/dist/katex.css';
+import { useLocation, useNavigate } from "react-router-dom";
 
-async function onFormSubmit() {
+async function onFormSubmit(navigate) {
     const name = document.getElementById("name").value;
     const discipline = document.getElementById("discipline").value;
     const module = Number.parseInt(document.getElementById("module").value);
     const content = document.getElementById("content").value;
 
     const id = await createFactoid(name, discipline, module, content);
-    window.location.replace(`/factoid/factoid.html?id=${id}`);
+    navigate(`/factoid/${id}`);
 }
 
 function LiveMarkdownEditor() {
@@ -40,41 +40,43 @@ function LiveMarkdownEditor() {
     </>;
 }
 
-export default function App() {
-    const urlParams = new URLSearchParams(window.location.search);
+export default function CreateFactoidApp() {
+    const nav = useNavigate();
+    const loc = useLocation();
 
-    let preselectId = null;
-    if (urlParams.get("discipline")) {
-        preselectId = Number.parseInt(urlParams.get("discipline"));
+    const preselectId = loc.state.discipline;
+
+    const [disciplinesList, setDisciplinesList] = useState(undefined);
+
+    useEffect(() => {
+        async function createFactoidPageInit() {
+            setDisciplinesList((await getDisciplines()).map(d => {
+                return {name: d.id, displayName: d.name}
+            }));
+        }
+        createFactoidPageInit();
+    }, []);
+
+    if (disciplinesList === undefined) {
+        return <main>
+            <h1>Загрузка...</h1>
+            <Spinner />
+        </main>;
     }
 
-    if (!sessionStorage.disciplines) {
-        loadDisciplines(null, {});
-    }
-    const disciplineList = JSON.parse(sessionStorage.disciplines).map(d => {
-        return {name: d.id, displayName: d.name}
-    });
+    document.title = "Добавить знания";
 
-    return <>
-        <Header />
-        <main>
-            <h1>Добавление знаний</h1>
-            <form onSubmit={(e) => {e.preventDefault(); onFormSubmit();}}>
-                <TextInputControl id="name" label="Название" required={true}/>
-                <SelectionControl id="discipline" label="Дисциплина" 
-                    selection={disciplineList} preselected={preselectId} />
-                <NumberInputControl id="module" label="Модуль" required={true} min={1} />
-                <Spacer />
-                <LiveMarkdownEditor />
-                <SubmitBtnControl />
-            </form>
-        </main>
-        <Footer />
-    </>;
+    return <main>
+        <h1>Добавить знания</h1>
+        <form onSubmit={(e) => {e.preventDefault(); onFormSubmit(nav);}}>
+            <TextInputControl id="name" label="Название" required={true}/>
+            <SelectionControl id="discipline" label="Дисциплина" 
+                selection={disciplinesList === undefined ? ["Загрузка..."] : disciplinesList} 
+                preselected={preselectId} />
+            <NumberInputControl id="module" label="Модуль" required={true} min={1} />
+            <Spacer />
+            <LiveMarkdownEditor />
+            <SubmitBtnControl />
+        </form>
+    </main>;
 }
-
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode> 
-);

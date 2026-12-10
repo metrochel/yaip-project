@@ -1,7 +1,11 @@
 import '../style/quizstyle.css';
+import { Spinner } from './common';
 
 export function QuestionPrompt({ question, quiz }) {
     const qData = quiz[question];
+    if (qData === undefined) {
+        return <Spinner />;
+    }
 
     return <h3>Что такое <em>{qData.question.name.toLowerCase()}</em>?</h3>;
 }
@@ -10,7 +14,6 @@ export function Answer({ answerData, onAnswer, answer, correct }) {
     const disabled = answer != undefined;
     let className = "";
     if (answer != undefined) {
-        console.log(answer, correct);
         if (answerData.id === correct)
             className = "correct-ans";
         else if (answerData.id === answer && answer != correct) {

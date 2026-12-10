@@ -1,10 +1,10 @@
 import { apiQuery } from "../util/apireq"; 
-import loadDisciplines from './loaddisciplines';
+import { getDisciplines } from './loaddisciplines';
 
 async function updateDisciplines(id, name, teacher) {
     let disciplines = JSON.parse(sessionStorage.getItem("disciplines"));
     if (!disciplines) {
-        await loadDisciplines(null, {});
+        await getDisciplines();
         return;
     }
 

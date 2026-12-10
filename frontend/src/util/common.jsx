@@ -1,32 +1,56 @@
 import "../style/mainpagestyle.css";
 import "../style/buttonstyle.css";
+import { UserPanel } from "./user-ui";
+import { useRef } from "react";
+import { Link } from "react-router-dom";
+
+function TitleCard() {
+    return <div className="title-card">
+        <img src={null} alt="Кнопка левой панели"/>
+        <Link to="/">
+            <h2 id="top">Имя проекта</h2>
+        </Link>
+    </div>;
+}
+
+function UserCard({ panelRef }) {
+    const openPanel = function () {
+        panelRef.current.classList.add("open");
+    }
+
+    return <>
+        <div className="user-card">
+            <img src={null} alt="Аватар пользователя"/>
+            <a onClick={openPanel}>Пользователь</a>
+        </div>
+    </>;
+}
 
 export function Header() {
-    return (
+    const panelRef = useRef(null);
+
+    return <>
+        <UserPanel panelRef={panelRef} />
         <header>
-            <div className="title-card">
-                <img src={null} alt="Кнопка левой панели"/>
-                <a href="index.html">
-                    <h2 id="top">Имя проекта</h2>
-                </a>
-            </div>
-            <div className="user-card">
-                <img src={null} alt="Аватар пользователя"/>
-                <h3>Пользователь</h3>
-            </div>
+            <TitleCard />
+            <UserCard panelRef={panelRef} />
         </header>
-    )
+    </>;
 }
 
 export function Footer() {
+    function scrollToTop() {
+        document.querySelector("header").scrollIntoView({ behavior: "smooth" });
+    }
+
     return (
         <footer>
             <div className="link-stack">
-                <a href="/index.html">Главная</a>
-                <a href="/tests.html">Тесты</a>
-                <a href="/knowledge.html">База знаний</a>
+                <Link to="/">Главная</Link>
+                <Link to="/test">Тесты</Link>
+                <Link to="/discipline">База знаний</Link>
             </div>
-            <a href="#top">Наверх</a>
+            <a onClick={scrollToTop}>Наверх</a>
         </footer>
     );
 }

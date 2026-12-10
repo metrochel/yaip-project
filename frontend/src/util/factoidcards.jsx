@@ -1,13 +1,14 @@
 import Markdown from "react-markdown";
 import '../style/cardstyle.css';
+import { useNavigate } from "react-router-dom";
 
 export function FactoidCard({id, name, content}) {
+    const navigate = useNavigate();
+
     return <div className="factoid-card" key={id}>
         <h3>{name}</h3>
         <Markdown>{content}</Markdown>
-        <button onClick={() => {
-            window.location.href = `/factoid/factoid.html?id=${id}`;
-        }}>Подробнее</button>
+        <button onClick={() => navigate(`/factoid/${id}`)}>Подробнее</button>
     </div>;
 }
 

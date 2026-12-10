@@ -1,33 +1,28 @@
-import { createRoot } from "react-dom/client";
-import { StrictMode } from "react";
-import { Header, Footer, Spacer } from "./util/common";
+import { useState, useEffect } from "react";
+import { Spacer, Spinner } from "./util/common";
 import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 import { apiQuery } from "./util/apireq";
-import loadDisciplines from "./scripts/loaddisciplines";
+import { getDisciplines } from "./scripts/loaddisciplines";
 import "katex/dist/katex.css";
+import { useParams } from "react-router-dom";
 
-const factoid = await getFactoidData();
-
-async function getFactoidData() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = urlParams.get("id");
-
+async function getFactoidData(id) {
     const data = apiQuery(`/factoid/get?id=${id}`);
     if (!data) {
-        window.location.replace("/index.html");
+        return undefined;
     }
 
     return data;
 }
 
-function disciplineName() {
+async function getDisciplineName(factoid) {
     const id = factoid.discipline;
 
     if (!sessionStorage.getItem("disciplines")) {
-        loadDisciplines(null, {});
+        await getDisciplines();
     }
 
     const disciplinesList = JSON.parse(sessionStorage.getItem("disciplines"));
@@ -36,29 +31,49 @@ function disciplineName() {
             return discipline.name;
         }
     }
+
+    return undefined;
 }
 
-export default function App() {
+export default function FactoidApp() {
+    const params = useParams();
+    const id = params.id;
+
+    const [factoid, setFactoid] = useState(undefined);
+    const [name, setName] = useState(undefined);
+
+    useEffect(() => {
+        async function factoidPageInit() {
+            const factoidData = await getFactoidData(id);
+            const disciplineName = await getDisciplineName(factoidData);
+
+            setFactoid(factoidData);
+            setName(disciplineName);
+        }
+        factoidPageInit();
+    }, []);
+
+    if (!factoid || !name) {
+        return <main>
+            <h1>Загрузка...</h1>
+            <Spinner />
+        </main>
+    }
+
     document.title = factoid.name;
 
-    return <>
-        <Header />
-        <main>
-            <h1>{factoid.name}</h1>
-            <h3>{disciplineName()}</h3>
-            <h3>Модуль {factoid.module}</h3>
-            <Spacer />
+    return <main>
+        <h1>{factoid.name}</h1>
+        <h3>{name}</h3>
+        <h3>Модуль {factoid.module}</h3>
+        <Spacer />
+        {!factoid.content ?
+            <Spinner />
+            :
             <Markdown 
                 remarkPlugins={[remarkMath, remarkGfm]}
                 rehypePlugins={[rehypeKatex]}>{factoid.content}
-                </Markdown>
-        </main>
-        <Footer />
-    </>;
+            </Markdown>
+        }
+    </main>;
 }
-
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode>
-);

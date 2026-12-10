@@ -1,13 +1,13 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { Header, Footer, Spacer } from "./util/common";
+import { useState, useEffect } from "react";
+import { Spacer } from "./util/common";
 import { Question } from "./util/quizcards.jsx";
+import { useLocation, useNavigate } from "react-router-dom";
 
-const quiz = JSON.parse(sessionStorage.quizResults);
-
-function Questions() {
+function Questions({ quiz, results }) {
+    console.log(quiz);
+    console.log(results);
     const quizElements = quiz.map((q, i) => {
-        const correct = q.userAnswer === q.question.id;
+        const correct = results[i] === q.question.id;
         let correctText;
         if (correct) {
             correctText = <em className="correct-text">Правильно</em>
@@ -16,7 +16,7 @@ function Questions() {
         }
         return <>
             <h2>Вопрос {i + 1} - {correctText}</h2>
-            <Question key={q.question.id} question={i} quiz={quiz} answer={q.userAnswer} />
+            <Question key={q.question.id} question={i} quiz={quiz} answer={results[i]} />
             <Spacer />
         </>
     });
@@ -24,12 +24,13 @@ function Questions() {
     return <>{quizElements}</>;
 }
 
-function Results() {
+function Results({ quiz, results }) {
     let correct = [];
     let incorrect = [];
 
-    for (const question of quiz) {
-        if (question.userAnswer === question.question.id)
+    for (let i = 0; i < quiz.length; i++) {
+        const question = quiz[i];
+        if (results[i] === question.question.id)
             correct.push(question);
         else
             incorrect.push(question);
@@ -45,29 +46,34 @@ function Results() {
 }
 
 function ReturnToTestBtn() {
+    const navigate = useNavigate();
+
     return <button className="nav-button"
         onClick={() => {
             const test = JSON.parse(sessionStorage.currentTest);
-            window.location.replace(`/tests/test.html?id=${test.id}`);
+            navigate(`/test/${test.id}`);
         }}>Вернуться к тесту</button>
 }
 
-export default function App() {
-    return <>
-        <Header />
-        <main>
-            <h1>Результаты</h1>
-            <Spacer />
-            <Questions />
-            <Results />
-            <ReturnToTestBtn />
-        </main>
-        <Footer />
-    </>;
-}
+export default function QuizCompleteApp() {
+    const loc = useLocation();
+    const results = loc.state;
 
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode>
-);
+    const [quiz, setQuiz] = useState([]);
+    const [testData, setTestData] = useState({});
+
+    useEffect(() => {
+        setQuiz(JSON.parse(sessionStorage.quiz));
+        setTestData(JSON.parse(sessionStorage.currentTest));
+    }, []);
+
+    document.title = `${testData.name} | Результаты`;
+
+    return <main>
+        <h1>Результаты</h1>
+        <Spacer />
+        <Questions quiz={quiz} results={results} />
+        <Results quiz={quiz} results={results} />
+        <ReturnToTestBtn />
+    </main>;
+}

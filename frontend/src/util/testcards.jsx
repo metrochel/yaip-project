@@ -1,3 +1,4 @@
+import { NavLink, redirect, useNavigate } from "react-router-dom";
 import "../style/cardstyle.css";
 
 function PassedBubble() {
@@ -49,9 +50,9 @@ function EditBtn() {
 
 function GoToTestBtn({ id }) {
     return (
-        <button 
-            onClick={() => window.location.replace(`/tests/test.html?id=${id}`)}
-            >Подготовиться</button>
+        <NavLink to={`/test/${id}`}>
+            <button>Подготовиться</button>
+        </NavLink>
     );
 }
 

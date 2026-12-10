@@ -1,13 +1,7 @@
-import { createRoot } from "react-dom/client";
-import { Spinner } from "../util/common";
 import DisciplineCard from "../util/disciplinecards";
 import { apiQuery } from "../util/apireq";
 
-function putSpinner(root) {
-    root.render(<Spinner />)
-}
-
-async function getDisciplines() {
+export async function getDisciplines() {
     const disciplinesKey = "disciplines"
     if (!sessionStorage.getItem(disciplinesKey)) {
         const disciplines = await apiQuery("/disciplines/list");
@@ -19,10 +13,9 @@ async function getDisciplines() {
     return JSON.parse(sessionStorage.getItem(disciplinesKey));
 }
 
-function renderDisciplines(root, disciplines, filter) {
+export function renderDisciplines(disciplines, filter) {
     if (!disciplines) {
-        root.render(<p>Дисциплин нет</p>);
-        return;
+        return <p>Дисциплин нет</p>;
     }
     const filteredDiscips = disciplines.filter((d) => true);
 
@@ -35,20 +28,5 @@ function renderDisciplines(root, disciplines, filter) {
         />
     ));
 
-    root.render(<>{discipItems}</>);
-}
-
-export default async function loadDisciplines(sectionId, filter) {
-    if (!sectionId) {
-        await getDisciplines();
-        return;
-    }
-    
-    const element = document.getElementById(sectionId);
-    const root = createRoot(element);
-
-    putSpinner(root);
-
-    const disciplines = await getDisciplines();
-    renderDisciplines(root, disciplines, filter);
+    return <>{discipItems}</>;
 }

@@ -1,20 +1,11 @@
-import { createRoot } from "react-dom/client";
-import { Header, Footer, Spacer } from "./util/common";
-import { StrictMode, useState } from "react";
+import { Spacer, Spinner } from "./util/common";
+import { useState, useEffect } from "react";
 import generateQuiz from "./scripts/generatequiz";
+import getTest from "./scripts/gettestdata";
 import { Question } from "./util/quizcards";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
-const testData = await getTestData();
-const questions = getQuestionsCount();
-
-const quiz = generateQuiz(testData, questions);
-
-let userResults = [];
-
-async function getTestData() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = Number.parseInt(urlParams.get("id"));
-
+async function getTestData(id) {
     if (sessionStorage.currentTest && JSON.parse(sessionStorage.currentTest).id === id) {
         return JSON.parse(sessionStorage.currentTest);
     }
@@ -24,46 +15,61 @@ async function getTestData() {
     return testData;
 }
 
-function onQuizComplete() {
-    sessionStorage.quizResults = JSON.stringify(userResults);
-    window.location.replace("/tests/quiz-complete.html");
+function onQuizComplete(navigate, userResults) {
+    navigate(`/quiz-complete`, { state: userResults });
 }
 
-function getQuestionsCount() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const qs = Number.parseInt(urlParams.get("questions"));
-
-    return Number.parseInt(qs);
-}
-
-export default function App() {
+export default function QuizApp() {
     const [question, setQuestion] = useState(0);
-    document.title = `${testData.name} | Вопрос ${question} из ${questions}`;
 
-    function onAnswer(ans) {
-        let q = quiz[question];
-        console.log(ans, question, q);
-        q.userAnswer = ans;
-        userResults.push(q);
-        if (question === quiz.length - 1) {
-            onQuizComplete();
-        }
-        setQuestion((q) => q + 1);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const navigate = useNavigate();
+
+    const testId = searchParams.get("id");
+    const questionsCnt = searchParams.get("questions");
+    const [testData, setTestData] = useState(undefined);
+    const [quiz, setQuiz] = useState(undefined);
+    const [userResults, setUserResults] = useState([]);
+
+    if (!testId) {
+        return <Navigate to="/not-found" replace={true} />
     }
 
-    return <>
-        <Header />
-        <main>
-            <h1>Вопрос {question + 1}</h1>
-            <Spacer />
-            <Question question={question} onAnswer={onAnswer} quiz={quiz} />
-        </main>
-        <Footer />
-    </>;
-}
+    useEffect(() => {
+        async function quizPageInit() {
+            const data = await getTestData(testId);
+            if (!data) return; 
 
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode>
-);
+            const _quiz = generateQuiz(data, questionsCnt);
+            setQuiz(_quiz);
+            setTestData(data);
+            sessionStorage.quiz = JSON.stringify(_quiz);
+        }
+        quizPageInit();
+    }, []);
+
+    function onAnswer(ans) {
+        console.log(ans, question, quiz.length);
+        const newUserResults = [...userResults, ans];
+        setUserResults(newUserResults); 
+        if (question === quiz.length - 1) {
+            onQuizComplete(navigate, newUserResults);
+        } else
+            setQuestion((q) => q + 1);
+    }
+
+    if (testData === undefined) {
+        return <main>
+            <h1>Загрузка...</h1>
+            <Spinner />
+        </main>;
+    }
+
+    document.title = `${testData.name} | Вопрос ${question + 1} из ${questionsCnt}`;
+
+    return <main>
+        <h1>Вопрос {question + 1}</h1>
+        <Spacer />
+        <Question question={question} onAnswer={onAnswer} quiz={quiz} />
+    </main>;
+}

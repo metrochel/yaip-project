@@ -3,11 +3,17 @@
 @import 'stylevars.css';
 @import 'buttonstyle.css';
 
+@import "userstyle.css";
+
 body, input, button {
     font-family: Sansation;
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100vh;
     margin: 0;
 }
 
@@ -15,6 +21,7 @@ body {
 
 header {
     display: flex;
+    flex: 0;
     justify-content: space-between;
     padding: 20px 40px;
     padding-bottom: 10px;
@@ -90,6 +97,7 @@ section h1, section h2, section h3 {
 
 footer {
     display: flex;
+    flex: 0;
     background-color: var(--secondary-bg-col);
     justify-content: space-around;
     padding: 25px 0;

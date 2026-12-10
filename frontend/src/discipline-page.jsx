@@ -1,18 +1,13 @@
-import { Header, Footer, Spacer, CaptionBtns } from './util/common';
-import { createRoot } from 'react-dom/client';
-import { StrictMode } from 'react';
-import loadTests from './scripts/loadtests';
-import loadFactoids from './scripts/loadfactoids';
-import loadDisciplines from './scripts/loaddisciplines';
+import { Spacer, CaptionBtns, Spinner } from './util/common';
+import { useState, useEffect } from 'react';
+import { getTests, renderTests } from './scripts/loadtests';
+import { getFactoids, renderFactoids } from './scripts/loadfactoids';
+import { getDisciplines, renderDisciplines } from './scripts/loaddisciplines';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 
-const discipline = await getDisciplineData();
-
-async function getDisciplineData() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = urlParams.get("id");
-    
+async function getDisciplineData(id) {
     if (!sessionStorage.getItem("disciplines")) {
-        await loadDisciplines(null, {});
+        await getDisciplines(null, {});
     }
     const disciplines = JSON.parse(sessionStorage.getItem("disciplines"));
     for (const discipline of disciplines) {
@@ -23,62 +18,79 @@ async function getDisciplineData() {
     return undefined;
 }
 
-function KnowledgeHeader() {
+function KnowledgeHeader({ disciplineId }) {
+    const nav = useNavigate();
     return (
     <div className="caption">
         <h2>Знания</h2>
         <CaptionBtns 
-            addOnClick={() => window.location.href = `/factoid/create-factoid?discipline=${discipline.id}`}
+            addOnClick={() => nav(`/create-factoid`, { state: {discipline: disciplineId} })}
             />
     </div>
     );
 }
 
-function TestsHeader() {
+function TestsHeader({ disciplineId }) {
+    const nav = useNavigate();
     return (
     <div className="caption">
         <h2>Предстоящие тесты</h2>
         <CaptionBtns
-            addOnClick={() => window.location.href = `/tests/create-test?discipline=${discipline.id}`} />
+            addOnClick={() => nav(`/create-test`, { state: {discipline: disciplineId} })} />
     </div>
     );
 }
 
-export default function App() {
-    if (!discipline) {
-        window.location.replace("/index.html");
+export default function DiscipineApp() {
+    const params = useParams();
+    const disciplineId = params.id;
+
+    const [discipline, setDiscipline] = useState({
+        name: "Загрузка...",
+        id: disciplineId
+    });
+    const [tests, setTests] = useState(undefined);
+    const [factoids, setFactoids] = useState(undefined);
+
+    const testsFilter = {
+        dueOnly: true,
+        discipline: disciplineId
+    };
+
+    if (!disciplineId) {
+        return <Navigate to="/not-found" replace={true} />;
     }
+
+    useEffect(() => {
+        async function discipPageInit() {
+            setDiscipline(await getDisciplineData(disciplineId));
+            setTests(await getTests());
+            setFactoids(await getFactoids(disciplineId));
+        }
+        discipPageInit();
+    }, []);
 
     document.title = discipline.name;
 
-    return <>
-        <Header />
-        <main>
-            <h1>{discipline.name}</h1>
-            <Spacer />
-            <KnowledgeHeader />
-            <section id="factoids">
-
-            </section>
-            <Spacer />
-            <TestsHeader />
-            <section id="tests">
-                
-            </section>
-        </main>
-        <Footer />
-    </>;
+    return <main>
+        <h1>{discipline.name}</h1>
+        <Spacer />
+        <KnowledgeHeader disciplineId={disciplineId} />
+        <section id="factoids">
+            {factoids === undefined ?
+                <Spinner />
+                :
+                renderFactoids(factoids)
+            }
+        </section>
+        <Spacer />
+        <TestsHeader disciplineId={discipline.id} />
+        <section id="tests">
+            {tests === undefined ?
+                <Spinner />
+                :
+                renderTests(tests, testsFilter)
+            }
+        </section>
+    </main>;
 }
-
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode>
-);
-setTimeout(() => {
-    loadTests("tests", {
-        dueOnly: true,
-        discipline: discipline.id
-    });
-    loadFactoids("factoids", discipline.id);
-}, 250);

@@ -1,0 +1,45 @@
+.user-popup {
+    display: flex;
+    flex-direction: row-reverse;
+    position: fixed;
+    background-color: rgba(100, 100, 100, 0.3);
+    width: 100%;
+    height: 100%;
+    z-index: -1000;
+
+    & div {
+        transform: translateX(50px);
+        width: fit-content;
+        padding: 10px 20px;
+        background-color: var(--main-bg-col);
+
+        transition: 0.3s all ease;
+
+        & div {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            align-items: center;
+            padding: 0;
+        }
+
+        & a {
+            display: block;
+            margin-top: 5px;
+
+            color: var(--main-text-col);
+            text-decoration: none;
+        }
+    }
+
+    transition: 0.3s all ease;
+    opacity: 0%;
+
+    &.open {
+        opacity: 100%;
+        z-index: 1000;
+        & div {
+            transform: none;
+        }
+    }
+}

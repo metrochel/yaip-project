@@ -1,18 +1,13 @@
-import { StrictMode, useRef } from "react";
-import { createRoot } from "react-dom/client";
-import { Header, Footer, Spacer, CloseBtn } from "./util/common";
+import { useRef, useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Spacer, CloseBtn, Spinner } from "./util/common";
 import getTest from "./scripts/gettestdata";
 import { dateToStr, signedDaysStr } from "./util/commonfuncs";
 import { FactoidCard } from "./util/factoidcards";
 import './style/teststyle.css';
 import { SliderInputControl } from "./util/formcontrols";
 
-const testData = await getTestData();
-
-async function getTestData() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = Number.parseInt(urlParams.get("id"));
-
+async function getTestData(id) {
     if (sessionStorage.currentTest && JSON.parse(sessionStorage.currentTest).id === id) {
         return JSON.parse(sessionStorage.currentTest);
     }
@@ -22,28 +17,34 @@ async function getTestData() {
     return testData;
 }
 
-function constructFactoidCards() {
+function constructFactoidCards(testData) {
+    if (!testData.factoids) return <Spinner />;
+
     const factoids = testData.factoids;
 
     const factoidCards = factoids.map((factoid) => <FactoidCard key={factoid.id} id={factoid.id} name={factoid.name} content={factoid.content} />);
 
-    return factoidCards;
+    return <>{factoidCards}</>;
 }
 
-function generateQuiz() {
+function generateQuiz(testData, navigate) {
     const testId = testData.id;
     const questionsCnt = document.getElementById("questions-cnt").value;
 
-    window.location.href = `/tests/quiz.html?id=${testId}&questions=${questionsCnt}`;
+    navigate(`/quiz?id=${testId}&questions=${questionsCnt}`)
 }
 
-function GenerateQuizPopup({ref}) {
+function GenerateQuizPopup({ref, testData}) {
+    const navigate = useNavigate();
+
+    if (!testData.factoids) return <></>;
+
     function close() {
         ref.current.classList.remove('open');
     }
 
     return <div className="quiz-popup" ref={ref}>
-        <form onSubmit={(e) => {e.preventDefault(); generateQuiz();}}>
+        <form onSubmit={(e) => {e.preventDefault(); generateQuiz(testData, navigate);}}>
             <caption>
                 <strong>Подготовка к тесту</strong>
                 <CloseBtn onClose={close} />
@@ -65,18 +66,31 @@ function TestButtons({popupRef}) {
     </div>;
 }
 
-export default function App() {
-    if (testData === undefined || testData === null) {
-        window.location.replace("/index.html");
+export default function TestApp() {
+    const popupRef = useRef(null);
+    const [testData, setTestData] = useState(undefined);
+
+    const params = useParams();
+    const id = params.id;
+
+    useEffect(() => {
+        async function testPageInit() {
+            setTestData(await getTestData(id));
+        }
+        testPageInit();
+    }, []);
+
+    if (!testData) {
+        return <main>
+            <h1>Загрузка...</h1>
+            <Spinner />
+        </main>;
     }
+
     document.title = testData.name;
 
-    const popupRef = useRef(null);
-
     return <>
-        <GenerateQuizPopup ref={popupRef} />
-
-        <Header />
+        <GenerateQuizPopup ref={popupRef} testData={testData} />
         <main>
             <h1>{testData.name}</h1>
             <h3>{testData.discipline}</h3>
@@ -87,15 +101,8 @@ export default function App() {
 
             <h3>Вопросы</h3>
             <section>
-                {constructFactoidCards()}
+                {constructFactoidCards(testData)}
             </section>
         </main>
-        <Footer />
     </>;
 }
-
-createRoot(document.body).render(
-    <StrictMode>
-        <App />
-    </StrictMode>
-);
