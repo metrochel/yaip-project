@@ -2,10 +2,9 @@ import { useState, useEffect } from "react";
 import { Spacer } from "./util/common";
 import { Question } from "./util/quizcards.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
+import './style/quizstyle.css';
 
 function Questions({ quiz, results }) {
-    console.log(quiz);
-    console.log(results);
     const quizElements = quiz.map((q, i) => {
         const correct = results[i] === q.question.id;
         let correctText;
@@ -25,23 +24,38 @@ function Questions({ quiz, results }) {
 }
 
 function Results({ quiz, results }) {
-    let correct = [];
-    let incorrect = [];
+    let correct = 0;
 
     for (let i = 0; i < quiz.length; i++) {
         const question = quiz[i];
         if (results[i] === question.question.id)
-            correct.push(question);
-        else
-            incorrect.push(question);
+            correct++;
+    }
+    
+    const percentage = (correct / quiz.length) * 100;
+    const correctStr = percentage.toFixed(0) + "%";
+
+    let resultClass;
+    if (percentage >= 0 && percentage < 20) {
+        resultClass = "result1";
+    } else if (percentage >= 20 && percentage < 40) {
+        resultClass = "result2";
+    } else if (percentage >= 40 && percentage < 60) {
+        resultClass = "result3";
+    } else if (percentage >= 60 && percentage < 80) {
+        resultClass = "result4";
+    } else if (percentage >= 80 && percentage < 100) {
+        resultClass = "result5";
+    } else if (percentage === 100) {
+        resultClass = "result-full";
     }
 
     return <>
         <h3>Итого:</h3>
-        <ul>
-            <li className="correct-text">Правильно: {correct.length}</li>
-            <li className="incorrect-text">Неправильно: {incorrect.length}</li>
-        </ul>
+        <progress className="results-bar" max={quiz.length} value={correct} />
+        <h3 className={`results-text ${resultClass}`}>
+            {correctStr}
+        </h3>
     </>;
 }
 

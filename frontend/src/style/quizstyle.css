@@ -88,3 +88,75 @@ em.incorrect-text {
         background-color: var(--button-clicked-bg-col);
     }
 }
+
+.results-bar {
+    appearance: none;
+
+    width: 100%;
+    margin: 10px 0;
+    height: 25px;
+
+    background: var(--secondary-bg-col);
+    border: 2px solid var(--input-border-col);
+    border-radius: 5px;
+
+    &::-webkit-progress-bar {
+        border-radius: 4px;
+        background: var(--secondary-bg-col);
+    }
+
+    &::-webkit-progress-value {
+        border-radius: 4px 0 0 4px;
+
+        border-right: 4px solid var(--input-border-col);
+    }
+
+    &::-moz-progress-bar {
+        border-radius: 4px 0 0 4px;
+        background: green;
+
+        border-right: 4px solid var(--input-border-col);
+    }
+}
+
+@keyframes full-complete-text {
+    0% {
+        color: green;
+    }
+    50% {
+        color: lightgreen;
+    }
+    100% {
+        color: green;
+    }
+}
+
+.results-text {
+    text-align: center;
+    font-size: 1.6rem;
+
+    &.result1 {
+        color: darkred;
+    }
+
+    &.result2 {
+        color: darkorange;
+    }
+
+    &.result3 {
+        color: olive;
+    }
+
+    &.result4 {
+        color: olivedrab;
+    }
+
+    &.result5 {
+        color: green;
+    }
+
+    &.result-full {
+        color: green;
+        animation: 3s ease full-complete-text infinite;
+    }
+}

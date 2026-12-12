@@ -49,7 +49,6 @@ export default function QuizApp() {
     }, []);
 
     function onAnswer(ans) {
-        console.log(ans, question, quiz.length);
         const newUserResults = [...userResults, ans];
         setUserResults(newUserResults); 
         if (question === quiz.length - 1) {
