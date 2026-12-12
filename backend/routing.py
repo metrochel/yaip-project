@@ -9,7 +9,7 @@ from app import app, db
 
 def code(status: int): return Response(status=status)
 
-def reply(response: str, status=200): return Response(status=status, response=response)
+def reply(response: str, status=200): return Response(status=status, response=response, content_type="application/json; charset=utf-8")
 
 
 def factoids_handle(func):
@@ -25,17 +25,35 @@ def factoids_handle(func):
             return code(404)
         
         return reply(json.dumps(factoids_list))
+
     if func == "get":
         if request.method != "GET":
             # /factoid/get поддерживает только GET.
             return code(405)
 
-        id = request.args.get("id")
+        id = int(request.args.get("id"))
         data = factoid_api.get_factoid(id)
         if data is None:
             return code(404)
         
         return reply(json.dumps(data))
+
+    if func == "get-bulk-names":
+        if request.method != "GET":
+            # /factoid/get-bulk-names поддерживает только GET.
+            return code(405)
+
+        ids = request.args.get("ids")
+        int_vals = []
+        try:
+            int_vals = [int(i) for i in ids.split(";")]
+        except ValueError:
+            return code(400)
+        data = factoid_api.get_bulk_factoid_names(int_vals)
+        found_all = data["foundAll"]
+
+        return reply(json.dumps(data), status=200 if found_all else 404)
+    
     if func == "create":
         if request.method != "POST":
             # /factoid/create поддерживает только POST.
@@ -142,10 +160,10 @@ def tests_handle(func):
         factoids = body["questions"]
 
         try:
-            id = tests_api.create_test(name, discipline, due, max_grade, factoids)
+            test_id = tests_api.create_test(name, discipline, due, max_grade, factoids)
             payload = {
                 "created": True,
-                "id": id
+                "id": test_id
             }
             print(json.dumps(payload))
             return reply(json.dumps(payload), 201)
