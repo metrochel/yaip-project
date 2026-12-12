@@ -14,7 +14,7 @@ export async function getDisciplines() {
 }
 
 export function renderDisciplines(disciplines, filter) {
-    if (!disciplines) {
+    if (!disciplines?.length) {
         return <p>Дисциплин нет</p>;
     }
     const filteredDiscips = disciplines.filter((d) => true);

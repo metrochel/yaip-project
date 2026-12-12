@@ -16,7 +16,7 @@ async function onFormSubmit(questions, navigate) {
 
     let uniqueQs = [];
     for (const question of questions) {
-        if (!(question in uniqueQs)) {
+        if (!uniqueQs.includes(question)) {
             uniqueQs.push(question);
         }
     }
@@ -40,14 +40,20 @@ function AddQuestionsBtn({click}) {
     return <button type="button" className="add-test-btn" onClick={click}>Добавить вопрос</button>
 }
 
-function Questions({ onAdd, onChange }) {
+function Questions({ onAdd, onChange, onRemove }) {
     const [questions, setQuestions] = useState([]);
+
+    function removeQuestionCard(idx) {
+        onRemove(idx);
+        setQuestions(q => [...(q.slice(0, idx)), ...(q.slice(idx + 1))]);
+    }
 
     function addQuestionCard() {
         onAdd();
         const idx = questions.length;
         setQuestions([...questions, <QuestionCard key={idx} idx={idx}
-            onChange={(val) => onChange(idx, val)}/>]);
+            onChange={(val) => onChange(idx, val)}
+            onRemove={removeQuestionCard}/>]);
     }
 
     return <>
@@ -84,6 +90,8 @@ export default function CreateTestApp() {
 
     document.title = "Создать тест";
 
+    console.log(questions);
+
     return <main>
         <h1>Создать тест</h1>
         <form onSubmit={(e) => {e.preventDefault(); onFormSubmit(questions, nav);}}>
@@ -101,6 +109,9 @@ export default function CreateTestApp() {
                 }}
                 onAdd={() => {
                     setQuestions(q => [...q, null]); 
+                }}
+                onRemove={(idx) => {
+                    setQuestions(q => [...(q.slice(0, idx)), ...(q.slice(idx + 1))]);
                 }}
                 />
             <SubmitBtnControl />

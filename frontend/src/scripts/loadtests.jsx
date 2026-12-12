@@ -15,16 +15,18 @@ export async function getTests() {
 }
 
 export function renderTests(tests, filter) {
-    if (!tests.length) {
+    if (!tests?.length) {
         return <p>Тестов нет</p>;
     }
 
+    console.log(filter);
+
     const filteredTests = tests.filter(t =>
-        filter.pastOnly && t.due < Date.now() ||
-        filter.dueOnly && t.due > Date.now() ||
-        filter.passed && t.passed ||
-        filter.failed && t.failed ||
-        filter.discipline != undefined && t.discipline == filter.discipline
+        (filter.pastOnly ? t.due < Date.now() : true) && 
+        (filter.dueOnly ? t.due > Date.now() : true) && 
+        (filter.passed ? t.passed : true) && 
+        (filter.failed ? t.failed : true) && 
+        (filter.discipline != undefined ? t.discipline === filter.discipline : true)
     )
         .sort((a, b) => Math.abs(a.due) - Math.abs(b.due));
 

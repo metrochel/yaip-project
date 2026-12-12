@@ -44,13 +44,13 @@ class Test(db.Model):
         }
 
 
-def transform_test_factoids(raw_factoids):
+def transform_test_factoids(raw_factoids, discipline):
     modules = {int(m) for m in regex.findall(r"\{(\d+)\}", raw_factoids)}
 
     processed_factoids = []
 
     for module in modules:
-        query = select(Factoid.id).where(Factoid.module == module)
+        query = select(Factoid.id).where(Factoid.module == module).where(Factoid.discipline == discipline)
         factoids = db.session.execute(query).scalars().all()
         processed_factoids.extend(factoids)
         raw_factoids.replace(f"{{{module}}}", "")
@@ -74,7 +74,7 @@ def get_test(test_id: int):
 
 
 def create_test(name: str, discipline: int, due: date, max_grade: int, raw_factoids: str) -> int:
-    factoids = transform_test_factoids(raw_factoids)
+    factoids = transform_test_factoids(raw_factoids, discipline)
     
     test = Test(name, discipline, due, max_grade, factoids)
     db.session.add(test)

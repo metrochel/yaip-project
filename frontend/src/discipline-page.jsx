@@ -2,12 +2,12 @@ import { Spacer, CaptionBtns, Spinner } from './util/common';
 import { useState, useEffect } from 'react';
 import { getTests, renderTests } from './scripts/loadtests';
 import { getFactoids, renderFactoids } from './scripts/loadfactoids';
-import { getDisciplines, renderDisciplines } from './scripts/loaddisciplines';
+import { getDisciplines } from './scripts/loaddisciplines';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 
 async function getDisciplineData(id) {
     if (!sessionStorage.getItem("disciplines")) {
-        await getDisciplines(null, {});
+        await getDisciplines();
     }
     const disciplines = JSON.parse(sessionStorage.getItem("disciplines"));
     for (const discipline of disciplines) {
@@ -52,11 +52,6 @@ export default function DiscipineApp() {
     const [tests, setTests] = useState(undefined);
     const [factoids, setFactoids] = useState(undefined);
 
-    const testsFilter = {
-        dueOnly: true,
-        discipline: disciplineId
-    };
-
     if (!disciplineId) {
         return <Navigate to="/not-found" replace={true} />;
     }
@@ -89,7 +84,10 @@ export default function DiscipineApp() {
             {tests === undefined ?
                 <Spinner />
                 :
-                renderTests(tests, testsFilter)
+                renderTests(tests, {
+                    dueOnly: true,
+                    discipline: discipline.name
+                })
             }
         </section>
     </main>;

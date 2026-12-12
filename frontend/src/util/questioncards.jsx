@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { NumberInputControl } from './formcontrols';
 import Search from './knowledgesearch';
+import { CloseBtn } from './common';
 
 function QuestionRadioButton({ value, label, onClick, checked }) {
     return <div className="radio-button">
@@ -19,7 +20,7 @@ function AddFactoidBtn() {
     return <button type="button" id="add-factoid-btn">Добавить ещё</button>
 }
 
-export default function QuestionCard({idx, onChange}) {
+export default function QuestionCard({ idx, onChange, onRemove }) {
     const tabs = [null, useRef(null), useRef(null), useRef(null)];
     const [activeTab, setActiveTab] = useState(1);
 
@@ -39,6 +40,7 @@ export default function QuestionCard({idx, onChange}) {
 
     return <div className="question-card">
         <h2>Блок вопросов {idx + 1}</h2>
+        <CloseBtn onClose={() => onRemove(idx)} />
         <fieldset>
             <legend>Тип блока вопросов</legend>
             <QuestionRadioButton value="module" label="Модуль" onClick={() => activateTab(1)} />
