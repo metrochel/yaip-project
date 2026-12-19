@@ -53,7 +53,7 @@ function ConnectedLinks({ links }) {
         <Spacer />
         <h3>Связанные термины</h3>
         <ul>
-            { links.map(({ id, name }) => <li key={id}><Link to={`/factoid/${id}`}>{name}</Link></li>)}
+            { links.map(({ id, name }) => <li key={id}><a href={`/factoid/${id}`}>{name}</a></li>)}
         </ul>
     </>
 }
@@ -96,7 +96,14 @@ export default function FactoidApp() {
         <article>
             <Markdown 
                 remarkPlugins={[remarkMath, remarkGfm]}
-                rehypePlugins={[rehypeKatex]}>{factoid.content}
+                rehypePlugins={[rehypeKatex]}
+                components={{
+                    // a(props) {
+                    //     const {href, ...rest} = props;
+                    //     return <Link to={href} {...rest}></Link>; 
+                    // }
+                }}
+                >{factoid.content}
             </Markdown>
         </article>
         {links.length

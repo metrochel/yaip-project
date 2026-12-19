@@ -56,7 +56,17 @@ export function Footer() {
 }
 
 export function Spacer() {
-    return <p className="break"></p>;
+    return <div className="break">
+        <span className="padding" />
+    </div>;
+}
+
+export function OrSpacer() {
+    return <div className="break">
+        <span className="padding"/>
+        <span className="middle-text">или</span>
+        <span className="padding"/>
+    </div>;
 }
 
 export function Spinner() {

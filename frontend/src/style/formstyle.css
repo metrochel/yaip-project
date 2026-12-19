@@ -113,6 +113,74 @@ textarea {
     overflow-wrap: break-word;
 }
 
+/* Стили для drag-n-drop-окошка */
+
+@keyframes drag-drop-file-anim {
+    0% {
+        transform: translateY(-20px);
+        opacity: 0%;
+    }
+    100% {
+        transform: none;
+        opacity: 100%;
+    }
+}
+
+.drag-drop-box {
+    width: 100%;
+    padding: 25px;
+    margin: 10px 0;
+    
+    color: var(--secondary-text-col);
+    background-color: var(--secondary-bg-col);
+    
+    border: 2px dashed var(--input-border-col);
+    border-radius: 10px;
+
+    transition: 0.15s all ease;
+
+    &:hover {
+        border-color: var(--add-btn-col);
+        background-color: rgb(from var(--add-btn-col) calc(r*1.23) calc(g*1.23) calc(b*1.23))
+    }
+
+    & .add-files-text {
+        text-align: center;
+        transition: 0.15s color ease;
+
+        & a {
+            text-decoration: underline;
+            font-style: italic;
+            cursor: pointer;
+        }
+    }
+
+    &:hover .add-files-text, &:active .add-files-text {
+        color: rgb(from var(--add-btn-col) calc(r / 1.9) calc(g / 1.9) calc(b / 1.9));
+    }
+
+    & .drag-drop-file {
+        display: flex;
+        justify-content: space-between;
+
+        border: 2px solid var(--input-border-col);
+        border-radius: 10px;
+
+        margin: 10px 0;
+        padding: 10px 25px;
+
+        background-color: var(--secondary-bg-col);
+        box-shadow: 2px 2px 4px rgb(from var(--add-btn-col) calc(r / 1.2) calc(g / 1.2) calc(b / 1.2));
+
+        transition: 0.15s background-color ease;
+        animation: 0.5s drag-drop-file-anim ease;
+
+        &:hover {
+            background-color: var(--main-bg-col);
+        }
+    }
+}
+
 /* Стили для кнопки отправки */
 button[type="submit"] {
     background-color: var(--main-bg-col);

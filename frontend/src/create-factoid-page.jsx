@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
-import { Spacer, Spinner } from './util/common';
+import { Spacer, OrSpacer, Spinner } from './util/common';
 import { TextInputControl, NumberInputControl, 
-    SelectionControl, SubmitBtnControl } from "./util/formcontrols";
+    SelectionControl, SubmitBtnControl, 
+    DragDropFileControl} from "./util/formcontrols";
 import { getDisciplines } from "./scripts/loaddisciplines";
 import createFactoid from "./scripts/createfactoid";
+import './style/addknowstyle.css';
 
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import 'katex/dist/katex.css';
+
 import { useLocation, useNavigate } from "react-router-dom";
 
-async function onFormSubmit(navigate) {
+async function onFormSubmitSingle(navigate) {
     const name = document.getElementById("name").value;
     const discipline = document.getElementById("discipline").value;
     const module = Number.parseInt(document.getElementById("module").value);
@@ -20,6 +23,16 @@ async function onFormSubmit(navigate) {
 
     const id = await createFactoid(name, discipline, module, content);
     navigate(`/factoid/${id}`);
+}
+
+async function onFormSubmitMultiple(navigate) {
+
+}
+
+function DisciplineSelect({ disciplinesList, preselectId }) {
+    return <SelectionControl id="discipline" label="Дисциплина" 
+            selection={disciplinesList === undefined ? ["Загрузка..."] : disciplinesList} 
+            preselected={preselectId} />;
 }
 
 function LiveMarkdownEditor() {
@@ -38,6 +51,53 @@ function LiveMarkdownEditor() {
             </Markdown>
         </div>
     </>;
+}
+
+function SingleKnowledgeForm({ disciplinesList, preselectId }) {
+    const nav = useNavigate();
+
+    return <form onSubmit={(e) => { e.preventDefault(); onFormSubmitSingle(nav); }}>
+        <h3>Единица знания</h3>
+        <TextInputControl id="name" label="Название" required={true}/>
+        <DisciplineSelect disciplinesList={disciplinesList} preselectId={preselectId} />
+        <NumberInputControl id="module" label="Модуль" required={true} min={1} />
+        <Spacer />
+        <LiveMarkdownEditor />
+        <SubmitBtnControl />
+    </form>;
+}
+
+function MultiKnowParsingRules() {
+    return <div class="multi-know-rules">
+        <p>При добавлении знаний посредством файлов необходимо придерживаться определённых правил для правильной обработки системой:</p>
+        <ul>
+            <li>Принимаются только Markdown-файлы с расширением .md или .txt.</li>
+            <li>Модули должны быть выделены заголовком 1 уровня, определения и теоремы - заголовком 4 уровня.</li>
+            <li>Заголовок для знания обязан содержать название определения или теоремы.</li>
+            <li>Разрешается использование ссылок на определения в стиле Obsidian, в том числе на другие дисциплины,
+                при условии, что эти дисциплины существуют в базе знаний.
+            </li>
+            <li>Разрешается вложение изображений в знания, эти изображения требуется приложить отдельно.
+                Имена файлов приложенных изображений должны чётко совпадать с используемыми в знаниях
+                (путь не имеет значения, только название файла).
+            </li>
+        </ul>
+    </div>
+}
+
+function MultipleKnowledgeForm({ disciplinesList, preselectId }) {
+    const nav = useNavigate();
+    let files = [];
+
+    return <form onSubmit={(e) => { e.preventDefault(); onFormSubmitMultiple(nav); }}>
+        <h3>Файл знаний</h3>
+        <DisciplineSelect disciplinesList={disciplinesList} preselectId={preselectId} />
+        <DragDropFileControl id="knowledge-file" label="Файлы со знаниями"
+            onChange={(f) => { console.log(f); files = f; }}
+            multiple={true} />
+        <MultiKnowParsingRules />
+        <SubmitBtnControl />
+    </form>
 }
 
 export default function CreateFactoidApp() {
@@ -68,15 +128,8 @@ export default function CreateFactoidApp() {
 
     return <main>
         <h1>Добавить знания</h1>
-        <form onSubmit={(e) => {e.preventDefault(); onFormSubmit(nav);}}>
-            <TextInputControl id="name" label="Название" required={true}/>
-            <SelectionControl id="discipline" label="Дисциплина" 
-                selection={disciplinesList === undefined ? ["Загрузка..."] : disciplinesList} 
-                preselected={preselectId} />
-            <NumberInputControl id="module" label="Модуль" required={true} min={1} />
-            <Spacer />
-            <LiveMarkdownEditor />
-            <SubmitBtnControl />
-        </form>
+        <SingleKnowledgeForm disciplinesList={disciplinesList} preselectId={preselectId} />
+        <OrSpacer />
+        <MultipleKnowledgeForm disciplinesList={disciplinesList} preselectId={preselectId} />
     </main>;
 }

@@ -1,0 +1,9 @@
+/* Стиль с плашкой правил добавления знаний в файле */
+.multi-know-rules {
+    color: var(--secondary-text-col);
+    font-size: 0.8rem;
+
+    & li {
+        font-size: 0.8rem;
+    }
+}
