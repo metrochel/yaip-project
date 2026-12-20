@@ -25,8 +25,13 @@ async function onFormSubmitSingle(navigate) {
     navigate(`/factoid/${id}`);
 }
 
-async function onFormSubmitMultiple(navigate) {
+async function onFormSubmitMultiple(navigate, files) {
+    console.log(files);
+    const markdownFiles = files.filter((f) => f.type == "text/markdown");
+    const imageFiles = files.filter((f) => f.type.startsWith("image/"));
 
+    console.log(markdownFiles);
+    console.log(imageFiles);
 }
 
 function DisciplineSelect({ disciplinesList, preselectId }) {
@@ -68,10 +73,10 @@ function SingleKnowledgeForm({ disciplinesList, preselectId }) {
 }
 
 function MultiKnowParsingRules() {
-    return <div class="multi-know-rules">
+    return <div className="multi-know-rules">
         <p>При добавлении знаний посредством файлов необходимо придерживаться определённых правил для правильной обработки системой:</p>
         <ul>
-            <li>Принимаются только Markdown-файлы с расширением .md или .txt.</li>
+            <li>Принимаются только Markdown-файлы с расширением .md.</li>
             <li>Модули должны быть выделены заголовком 1 уровня, определения и теоремы - заголовком 4 уровня.</li>
             <li>Заголовок для знания обязан содержать название определения или теоремы.</li>
             <li>Разрешается использование ссылок на определения в стиле Obsidian, в том числе на другие дисциплины,
@@ -87,14 +92,15 @@ function MultiKnowParsingRules() {
 
 function MultipleKnowledgeForm({ disciplinesList, preselectId }) {
     const nav = useNavigate();
-    let files = [];
+    const [files, setFiles] = useState([]);
 
-    return <form onSubmit={(e) => { e.preventDefault(); onFormSubmitMultiple(nav); }}>
+    return <form onSubmit={(e) => { e.preventDefault(); onFormSubmitMultiple(nav, files); }}>
         <h3>Файл знаний</h3>
         <DisciplineSelect disciplinesList={disciplinesList} preselectId={preselectId} />
         <DragDropFileControl id="knowledge-file" label="Файлы со знаниями"
-            onChange={(f) => { console.log(f); files = f; }}
-            multiple={true} />
+            onChange={setFiles}
+            multiple={true}
+            files={files} />
         <MultiKnowParsingRules />
         <SubmitBtnControl />
     </form>
@@ -104,7 +110,7 @@ export default function CreateFactoidApp() {
     const nav = useNavigate();
     const loc = useLocation();
 
-    const preselectId = loc.state.discipline;
+    const preselectId = loc.state ? loc.state.discipline : undefined;
 
     const [disciplinesList, setDisciplinesList] = useState(undefined);
 

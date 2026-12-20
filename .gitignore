@@ -1,6 +1,6 @@
 backend/.venv
 backend/__pycache__
-# Logs
+# Логи
 frontend/logs
 *.log
 frontend/npm-debug.log*
@@ -14,7 +14,7 @@ frontend/dist
 frontend/dist-ssr
 frontend/*.local
 
-# Editor directories and files
+# Папки редактора
 frontend/.vscode/*
 !frontend/.vscode/extensions.json
 frontend/.idea
@@ -25,5 +25,10 @@ frontend/*.njsproj
 frontend/*.sln
 frontend/*.sw?
 
+# Файл БД
 db/projdatabase.db
+# Скрипт для открытия сред разработки
 openide
+
+# Сертификаты
+cert

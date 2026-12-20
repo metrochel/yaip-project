@@ -120,6 +120,7 @@ def disciplines_handle(func):
 
 
 def tests_handle(func):
+    print(func)
     if func == "list":
         lst = tests_api.list_tests()
         
@@ -208,6 +209,7 @@ def api_disciplines(func):
 # Маршрут /api/tests
 @app.route("/api/tests/<func>", methods=['GET', 'POST'])
 def api_tests(func):
+    print(func)
     try:
         return tests_handle(func)
     except FileNotFoundError:
@@ -219,5 +221,3 @@ def api_tests(func):
         return code(500)
 
 
-if __name__ == "__main__":
-    app.run(debug=True)

@@ -2,7 +2,7 @@ const hostName = window.location.hostname;
 const apiPort = 5000;
 
 export function apiUrl(path) {
-    return `http://${hostName}:${apiPort}/api` + path;
+    return `https://${hostName}:${apiPort}/api` + path;
 }
 
 function generateParamStr(params) {

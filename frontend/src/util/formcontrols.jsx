@@ -62,12 +62,9 @@ function DragDropFile({ file, onRemove }) {
     </div>
 }
 
-export function DragDropFileControl({ id, onChange, multiple }) {
-    const [files, setFiles] = useState([]);
-
-    function addFile(file) {
-        onChange([...files, file]);
-        setFiles(f => [...f, file]);
+export function DragDropFileControl({ id, onChange, multiple, files }) {
+    function addFiles(newFiles) {
+        onChange([...files, ...newFiles]);
     }
 
     function removeFile(file) {
@@ -76,15 +73,13 @@ export function DragDropFileControl({ id, onChange, multiple }) {
 
         const newFiles = [...(files.slice(0, idx)), ...(files.slice(idx + 1))];
         onChange(newFiles);
-        setFiles(newFiles);
     }
 
     async function selectFile() {
-        const files = await window.showOpenFilePicker({
+        const selectedFiles = await window.showOpenFilePicker({
             types: [{
                 description: "Документы",
                 accept: {
-                    "text/plain": ['.txt'],
                     "text/markdown": ['.md']
                 }
             },
@@ -96,9 +91,18 @@ export function DragDropFileControl({ id, onChange, multiple }) {
             }],
             multiple: multiple
         });
-        console.log(files);
-        for (const file of files)
-            addFile(file);
+
+        const addedFiles = [];
+        for (const fileHandle of selectedFiles) {
+            const file = await fileHandle.getFile();
+
+            if (file.type != "text/markdown" && !file.type.startsWith("image/"))
+                continue;
+
+            addedFiles.push(file);
+        }
+
+        addFiles(addedFiles);
     }
 
     function onDrop(e) {
@@ -106,14 +110,17 @@ export function DragDropFileControl({ id, onChange, multiple }) {
         e.stopPropagation();
 
         const transfer = e.dataTransfer;
-        const files = transfer.files;
-        
-        for (const file of files) {
-            if (file.type != "text/markdown" && file.type != "text/plain")
+        const addedFiles = transfer.files;
+
+        const addedFilesList = [];
+        for (const file of addedFiles) {
+            if (!(file.type == "text/markdown" || file.type != "text/plain" || file.type.startsWith("image")))
                 continue;
 
-            addFile(file);
+            addedFilesList.push(file);
         }
+        
+        addFiles(addedFilesList);
     }
 
     return <div className="drag-drop-box" type="button"
@@ -122,7 +129,7 @@ export function DragDropFileControl({ id, onChange, multiple }) {
         onDrop={onDrop}>
         {files.map((f) => <DragDropFile key={f.name} file={f} onRemove={removeFile} />)}
         <p className="add-files-text">Перетащите сюда файлы <br />
-            или нажмите <a onClick={() => selectFile()}>здесь</a>, 
+            или нажмите <a onClick={selectFile}>здесь</a>, 
             чтобы добавить ещё</p>
     </div>
 }

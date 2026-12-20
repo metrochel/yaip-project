@@ -127,15 +127,16 @@ textarea {
 }
 
 .drag-drop-box {
-    width: 100%;
-    padding: 25px;
+    display: flex;
+    flex-direction: column;
+
     margin: 10px 0;
+    border: 2px dashed var(--input-border-col);
+    border-radius: 10px;
+    padding: 25px;
     
     color: var(--secondary-text-col);
     background-color: var(--secondary-bg-col);
-    
-    border: 2px dashed var(--input-border-col);
-    border-radius: 10px;
 
     transition: 0.15s all ease;
 
