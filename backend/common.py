@@ -1,0 +1,8 @@
+from pymorphy3 import MorphAnalyzer
+
+FACTOID_TYPE_DEFINITION = "definition"
+FACTOID_TYPE_THEOREM = "theorem"
+FACTOID_TYPE_OTHER = "other"
+FACTOID_TYPES = [FACTOID_TYPE_DEFINITION, FACTOID_TYPE_THEOREM, FACTOID_TYPE_OTHER]
+
+morph = MorphAnalyzer()

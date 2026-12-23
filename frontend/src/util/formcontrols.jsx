@@ -29,10 +29,10 @@ export function SelectionControl({id, label, selection, preselected}) {
     const selectItems = selection.map(element => {
         if (!element.displayName) element.displayName = element.name;
         return (
-        <option 
-            key={element.name}
-            value={element.name} 
-            >{element.displayName}</option>
+            <option 
+                key={element.name}
+                value={element.name} 
+                >{element.displayName}</option>
         );
     });
 

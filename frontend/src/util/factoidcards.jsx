@@ -1,13 +1,22 @@
 import Markdown from "react-markdown";
 import '../style/cardstyle.css';
 import { useNavigate } from "react-router-dom";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+
+function MarkdownCard({ children }) {
+    return <Markdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[rehypeKatex]}
+        >{children}</Markdown>;
+}
 
 export function FactoidCard({id, name, content}) {
     const navigate = useNavigate();
 
     return <div className="factoid-card" key={id}>
-        <h3>{name}</h3>
-        <Markdown>{content}</Markdown>
+        <div className="factoid-title"><MarkdownCard>{name}</MarkdownCard></div>
+        <div className="factoid-content"><MarkdownCard>{content}</MarkdownCard></div>
         <button onClick={() => navigate(`/factoid/${id}`)}>Подробнее</button>
     </div>;
 }

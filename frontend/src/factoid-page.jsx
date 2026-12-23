@@ -39,7 +39,6 @@ async function getDisciplineName(factoid) {
 }
 
 async function getLinks(factoid) {
-    console.log(factoid.links.length)
     if (!factoid.links.length) return [];
 
     const linkIds = factoid.links.join(";");
@@ -95,7 +94,7 @@ export default function FactoidApp() {
         <Spacer />
         <article>
             <Markdown 
-                remarkPlugins={[remarkMath, remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
                     // a(props) {
@@ -103,7 +102,8 @@ export default function FactoidApp() {
                     //     return <Link to={href} {...rest}></Link>; 
                     // }
                 }}
-                >{factoid.content}
+                >
+                    {factoid.content}
             </Markdown>
         </article>
         {links.length

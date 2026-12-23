@@ -40,7 +40,7 @@
         box-shadow: 5px 6px 6px var(--card-shadow-col);
     }
 
-    & h2, & h3 {
+    & h2, & h3, & .factoid-title {
         grid-row: 1;
         font-weight: 600;
         grid-column: 1;
@@ -48,7 +48,7 @@
         font-size: 14pt;
     }
 
-    & h3 {
+    & h3, & .factoid-content {
         font-size: 12pt;
         font-weight: 500;
         color: var(--secondary-text-col);
@@ -76,11 +76,18 @@
     }
 }
 
-.factoid-card p {
+.factoid-card .factoid-title {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.factoid-card .factoid-content {
     grid-row: 2;
     grid-column: 1;
-    color: var(--secondary-text-col);
-    font-size: 10pt;
+}
+
+.factoid-title p, .factoid-content p {
+    margin: 10px 0;
 }
 
 .discipline-card p {

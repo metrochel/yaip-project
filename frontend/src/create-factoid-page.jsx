@@ -14,6 +14,7 @@ import rehypeKatex from "rehype-katex";
 import 'katex/dist/katex.css';
 
 import { useLocation, useNavigate } from "react-router-dom";
+import uploadFiles from "./scripts/sendfiles";
 
 async function onFormSubmitSingle(navigate) {
     const name = document.getElementById("name").value;
@@ -30,8 +31,7 @@ async function onFormSubmitMultiple(navigate, files) {
     const markdownFiles = files.filter((f) => f.type == "text/markdown");
     const imageFiles = files.filter((f) => f.type.startsWith("image/"));
 
-    console.log(markdownFiles);
-    console.log(imageFiles);
+    uploadFiles(markdownFiles, imageFiles);
 }
 
 function DisciplineSelect({ disciplinesList, preselectId }) {

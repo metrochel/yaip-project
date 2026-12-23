@@ -3,14 +3,17 @@ import json
 import disciplines_api, tests_api, factoid_api
 import flask_sqlalchemy
 from datetime import date
+import base64
+
+import traceback
 
 from app import app, db
 
 
 def code(status: int): return Response(status=status)
 
-def reply(response: str, status=200): return Response(status=status, response=response, content_type="application/json; charset=utf-8")
-
+def reply(response: str, status=200): 
+    return Response(status=status, response=response, content_type="application/json; charset=utf-8")
 
 def factoids_handle(func):
     if func == "list":
@@ -53,6 +56,27 @@ def factoids_handle(func):
         found_all = data["foundAll"]
 
         return reply(json.dumps(data), status=200 if found_all else 404)
+
+    if func == "post-file":
+        if request.method != "POST":
+            # /factoid/post-file поддерживает только POST.
+            return code(405)
+
+        body = request.get_json()
+        filename = body["filename"]
+        content = base64.b64decode(body["content"]).decode()
+        discipline = 11
+
+        result = factoid_api.create_from_file(filename, content, discipline)
+
+        if type(result) == type([]):
+            payload = {
+                "created": True,
+                "ids": result
+            }
+
+            return reply(json.dumps(payload))
+        return code(500)
     
     if func == "create":
         if request.method != "POST":
@@ -188,7 +212,7 @@ def api_factoids(func):
     except FileNotFoundError:
         return code(404)
     except Exception as e:
-        print(e)
+        traceback.print_exception(e)
         return code(500)
 
 
@@ -201,7 +225,7 @@ def api_disciplines(func):
         # Если нет необходимого содержимого, вернуть 404 Not Found.
         return code(404)
     except Exception as e:
-        print(e)
+        traceback.print_exception(e)
         # В прочих случаях вернуть 500 Internal Server Error.
         return code(500)
 
@@ -217,7 +241,7 @@ def api_tests(func):
         return code(404)
     except Exception as e:
         # В прочих случаях вернуть 500 Internal Server Error.
-        print(e)
+        traceback.print_exception(e)
         return code(500)
 
 

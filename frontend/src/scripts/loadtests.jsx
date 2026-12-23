@@ -19,8 +19,6 @@ export function renderTests(tests, filter) {
         return <p>Тестов нет</p>;
     }
 
-    console.log(filter);
-
     const filteredTests = tests.filter(t =>
         (filter.pastOnly ? t.due < Date.now() : true) && 
         (filter.dueOnly ? t.due > Date.now() : true) && 
