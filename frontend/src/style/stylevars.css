@@ -1,27 +1,35 @@
 :root {
-    --main-bg-col: white;
-    --main-text-col: black;
+    color-scheme: light dark;
 
-    --secondary-bg-col: #F7F7F7;
-    --secondary-text-col: #3F3F3F;
+    --main-bg-col: light-dark(white, black);
+    --main-text-col: light-dark(black, white);
+
+    --secondary-bg-col: light-dark(#F7F7F7, #171717);
+    --secondary-text-col: light-dark(#3F3F3F, #E7E7E7);
 
     --button-bg-col: var(--main-bg-col);
     --button-hovered-bg-col: var(--secondary-bg-col);
-    --button-clicked-bg-col: #e0e0e0;
+    --button-clicked-bg-col: light-dark(#e0e0e0, #202020);
 
-    --add-button-bg-col: #8efd8e;
+    --add-button-bg-col: light-dark(#8efd8e, #006600);
     --add-button-border-col: #00aa00;
     
-    --filter-button-bg-col: #e6e6e6;
-    --filter-button-border-col: #5e5e5e;
+    --filter-button-bg-col: light-dark(#e6e6e6, #262626);
+    --filter-button-border-col: light-dark(#5e5e5e, #363636);
 
-    --close-button-bg-col: #ffdede;
-    --close-button-border-col: #ff5353;
+    --close-button-bg-col: light-dark(#ffdede, #660000);
+    --close-button-border-col: light-dark(#ff5353, #bb0000);
 
-    --input-border-col: #c1c1c1;
-    --input-hover-border-col: #a0a0a0;
+    --input-border-col: light-dark(#c1c1c1, #404040);
+    --input-hover-border-col: light-dark(#a0a0a0, #505050);
 
     --radio-btn-col: var(--input-border-col);
-    --radio-btn-hover-col: rgb(from var(--input-border-col) calc(r / 2) calc(g / 2) calc(b / 2));
-    --radio-btn-checked-col: rgb(from var(--add-btn-col) calc(r / 1.3) calc(g / 1.3) calc(b / 1.3))
+    --radio-btn-hover-col: light-dark(
+        rgb(from var(--input-border-col) calc(r / 2) calc(g / 2) calc(b / 2)),
+        rgb(from var(--input-border-col) calc(r * 2) calc(g * 2) calc(b * 2))
+    );
+    --radio-btn-checked-col: light-dark(
+        rgb(from var(--add-btn-col) calc(r / 1.3) calc(g / 1.3) calc(b / 1.3)),
+        rgb(from var(--add-btn-col) calc(r * 1.3) calc(g * 1.3) calc(b * 1.3))
+    );
 }

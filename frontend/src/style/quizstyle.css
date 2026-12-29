@@ -1,3 +1,10 @@
+:root {
+    --correct-text-col: light-dark(green, green);
+    --correct-bg-col: light-dark(lightgreen, #004400);
+    --incorrect-text-col: light-dark(darkred, red);
+    --incorrect-bg-col: light-dark(pink, #440000);
+}
+
 .answer-panel {
     display: flex;
     flex-direction: column;
@@ -30,15 +37,15 @@
 }
 
 .answer-panel .correct-ans {
-    border: 2px solid green;
-    color: green;
-    box-shadow: 0 0 2px inset green;
+    border: 2px solid var(--correct-text-col);
+    color: var(--correct-text-col);
+    box-shadow: 0 0 2px inset var(--correct-text-col);
 }
 
 .answer-panel .incorrect-ans {
-    border: 2px solid darkred;
-    color: darkred;
-    box-shadow: 0 0 2px inset darkred;
+    border: 2px solid var(--incorrect-text-col);
+    color: var(--incorrect-text-col);
+    box-shadow: 0 0 2px inset var(--incorrect-text-col);
 }
 
 li {
@@ -46,24 +53,16 @@ li {
     font-size: 1.1em;
 }
 
-li.correct-text {
-    color: green;
-}
-
-li.incorrect-text {
-    color: darkred;
-}
-
 em.correct-text, em.incorrect-text {
-    color: green;
-    background-color: lightgreen;
+    color: var(--correct-text-col);
+    background-color: var(--correct-bg-col);
     padding: 1px 10px;
     border-radius: 10px;
 }
 
 em.incorrect-text {
-    color: red;
-    background-color: pink;
+    color: var(--incorrect-text-col);
+    background-color: var(--incorrect-bg-col);
 }
 
 .nav-button {

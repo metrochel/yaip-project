@@ -79,9 +79,12 @@ main .break {
 
     & .middle-text {
         flex: 0;
-        background-color: white;
+        background-color: var(--main-bg-col);
         padding: 0 10px;
-        color: rgb(from var(--secondary-bg-col) calc(r / 1.4) calc(g / 1.4) calc(b / 1.4))
+        color: light-dark(
+            rgb(from var(--secondary-bg-col) calc(r / 1.4) calc(g / 1.4) calc(b / 1.4)),
+            rgb(from var(--secondary-bg-col) calc(r * 1.6) calc(g * 1.6) calc(b * 1.6))
+        )
     }
 
     & .padding {

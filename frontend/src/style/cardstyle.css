@@ -1,15 +1,15 @@
 :root {
-    --card-border-col:  rgb(224, 224, 224);
-    --card-shadow-col: rgba(224, 224, 224, 0.75);
+    --card-border-col:  light-dark(rgb(224, 224, 224), rgb(50, 50, 50));
+    --card-shadow-col: light-dark(rgba(224, 224, 224, 0.75), rgb(50, 50, 50, 0.75));
 
-    --soon-text-col: #ffa348;
-    --soon-bg-col: #fce3c5;
+    --soon-text-col: light-dark(#ffa348, #9a6c00);
+    --soon-bg-col: light-dark(#fce3c5, #532a00);
 
-    --passed-text-col: #00bd00;
-    --passed-bg-col: #93fe93;
+    --passed-text-col: light-dark(#00bd00, #009900);
+    --passed-bg-col: light-dark(#93fe93, #004400);
 
-    --failed-text-col: #cc0000;
-    --failed-bg-col: #fba3a3;
+    --failed-text-col: light-dark(#cc0000, #990000);
+    --failed-bg-col: light-dark(#fba3a3, #440000);
 }
 
 @keyframes start-anim {

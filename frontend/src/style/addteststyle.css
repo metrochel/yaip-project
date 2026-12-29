@@ -1,7 +1,7 @@
 @import 'stylevars.css';
 
 :root {
-    --add-btn-col: lightblue;
+    --add-btn-col: light-dark(lightblue, #002b70);
 }
 
 /* Стили для кнопки добавления теста */

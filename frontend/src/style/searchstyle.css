@@ -1,7 +1,7 @@
 @import 'stylevars.css';
 
 :root {
-    --search-border-col: #c3c3c3;
+    --search-border-col: var(--input-border-col);
 }
 
 .search {

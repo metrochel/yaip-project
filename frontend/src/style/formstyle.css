@@ -41,12 +41,8 @@ select, ::picker(select) {
     }
 
     &:user-invalid {
-        border-color: red;
+        border-color: light-dark(red, darkred);
     }
-}
-
-.form-box input:focus, .form-box select:open {
-    border-color: #d88201;
 }
 
 /* Стили для опций в меню <select> */
@@ -143,11 +139,12 @@ textarea {
     max-height: 25vh;
     overflow-y: scroll;
 
-    scrollbar-base-color: blue;
-
     &:hover {
         border-color: var(--add-btn-col);
-        background-color: rgb(from var(--add-btn-col) calc(r*1.23) calc(g*1.23) calc(b*1.23))
+        background-color: light-dark(
+            rgb(from var(--add-btn-col) calc(r*1.23) calc(g*1.23) calc(b*1.23)),
+            rgb(from var(--add-btn-col) calc(r*2.00) calc(g*2.00) calc(b*2.00))
+        )
     }
 
     & .add-files-text {
@@ -197,11 +194,11 @@ button[type="submit"] {
 }
 
 button[type="submit"]:enabled {
-    &:hover + &:enabled {
+    &:hover {
         background-color: var(--button-hovered-bg-col);
     }
 
-    &:active + &:enabled {
+    &:active {
         background-color: var(--button-clicked-bg-col);
     }
 }

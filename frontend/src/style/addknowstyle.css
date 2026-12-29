@@ -24,12 +24,12 @@
         border-radius: 10px;
 
         &::-webkit-progress-value {
-            border: 1px solid darkgreen;
+            border: 1px solid light-dark(darkgreen, green);
             border-radius: 10px;
         }
 
         &::-moz-progress-bar {
-            border: 1px solid darkgreen;
+            border: 1px solid light-dark(darkgreen, green);
             border-radius: 10px;
         }
 
