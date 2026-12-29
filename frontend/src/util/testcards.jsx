@@ -22,7 +22,7 @@ function FailedBubble() {
 function DueBubble({ due }) {
     return (
         <div className="test-soon">
-            <img src={null} alt="Скоро" />
+            <img src="/webassets/soon.svg" alt="Скоро" />
             <p>{due}</p>
         </div>
     )

@@ -37,6 +37,8 @@
 
 .caption-btns .add-button img, .caption-btns .filter-button img {
     padding: 5px;
+    width: 25px;
+    height: 25px;
 }
 
 /* Кнопка закрытия */

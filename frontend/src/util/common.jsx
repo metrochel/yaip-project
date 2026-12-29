@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 function TitleCard() {
     return <div className="title-card">
-        <img src={null} alt="Кнопка левой панели"/>
+        <img src="/webassets/menu.svg" alt="Кнопка левой панели"/>
         <Link to="/">
             <h2 id="top">Имя проекта</h2>
         </Link>
@@ -20,7 +20,7 @@ function UserCard({ panelRef }) {
 
     return <>
         <div className="user-card">
-            <img src={null} alt="Аватар пользователя"/>
+            <img src="/webassets/profile.svg" alt="Аватар пользователя"/>
             <a onClick={openPanel}>Пользователь</a>
         </div>
     </>;
@@ -70,17 +70,17 @@ export function OrSpacer() {
 }
 
 export function Spinner() {
-    return <img src={null} className="spinner" alt="Загрузка..."></img>;
+    return <img src="/webassets/spinner.svg" className="spinner" alt="Загрузка..."></img>;
 }
 
 export function CaptionBtns({ addOnClick, filterOnClick }) {
     return (
         <div className="caption-btns">
             <button className="add-button">
-                <img src={null} alt="Добавить" onClick={() => addOnClick()} />
+                <img src="/webassets/add.svg" alt="Добавить" onClick={() => addOnClick()} />
             </button>
             <button className="filter-button" onClick={() => filterOnClick()}>
-                <img src={null} alt="Фильтр" />
+                <img src="/webassets/filter.svg" alt="Фильтр" />
             </button>
         </div>
     );
@@ -89,7 +89,7 @@ export function CaptionBtns({ addOnClick, filterOnClick }) {
 export function CloseBtn({ onClose }) {
     return (
         <button id="close-button" onClick={onClose} type="button">
-            <img src={null} alt="Закрыть" />
+            <img src="/webassets/close.svg" alt="Закрыть" />
         </button>
     );
 }
