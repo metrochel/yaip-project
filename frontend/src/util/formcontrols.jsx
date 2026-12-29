@@ -2,10 +2,10 @@ import { useState } from 'react';
 import '../style/formstyle.css';
 import { CloseBtn } from './common';
 
-export function TextInputControl({id, label, required}) {
+export function TextInputControl({id, label, required, ref, onChange}) {
     return <div className="form-box">
         <label htmlFor={id}>{label}</label>
-        <input type="text" id={id} name={id} required={required}></input>
+        <input type="text" id={id} name={id} required={required} ref={ref} onChange={onChange}></input>
         {required ? <p>Обязательно для заполнения</p> : <></>}
     </div>;
 }
@@ -62,7 +62,7 @@ function DragDropFile({ file, onRemove }) {
     </div>
 }
 
-export function DragDropFileControl({ id, onChange, multiple, files }) {
+export function DragDropFileControl({ id, onChange, multiple, files, imagesOnly=false }) {
     function addFiles(newFiles) {
         onChange([...files, ...newFiles]);
     }
@@ -76,19 +76,23 @@ export function DragDropFileControl({ id, onChange, multiple, files }) {
     }
 
     async function selectFile() {
-        const selectedFiles = await window.showOpenFilePicker({
-            types: [{
+        let types = [{
+            description: "Изображения",
+            accept: {
+                "image/*": ['.jpg', '.png', '.jpeg', '.svg']
+            }
+        }];
+        if (!imagesOnly) {
+            types.push({
                 description: "Документы",
                 accept: {
                     "text/markdown": ['.md']
                 }
-            },
-            {
-                description: "Изображения",
-                accept: {
-                    "image/*": ['.jpg', '.png', '.jpeg', '.svg']
-                }
-            }],
+            });
+            types = types.reverse()
+        }
+        const selectedFiles = await window.showOpenFilePicker({
+            types: types,
             multiple: multiple
         });
 
@@ -98,7 +102,9 @@ export function DragDropFileControl({ id, onChange, multiple, files }) {
 
             if (file.type != "text/markdown" && !file.type.startsWith("image/"))
                 continue;
-
+            if (imagesOnly && !file.type.startsWith("image/")) 
+                continue;
+            
             addedFiles.push(file);
         }
 
@@ -134,6 +140,6 @@ export function DragDropFileControl({ id, onChange, multiple, files }) {
     </div>
 }
 
-export function SubmitBtnControl() {
-    return <button type="submit">Отправить</button>;
+export function SubmitBtnControl({ disabled=false }) {
+    return <button type="submit" disabled={disabled}>Отправить</button>;
 }

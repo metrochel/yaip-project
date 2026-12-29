@@ -6,6 +6,9 @@ import { dateToStr, signedDaysStr } from "./util/commonfuncs";
 import { FactoidCard } from "./util/factoidcards";
 import './style/teststyle.css';
 import { SliderInputControl } from "./util/formcontrols";
+import Markdown from "react-markdown";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 async function getTestData(id) {
     if (sessionStorage.currentTest && JSON.parse(sessionStorage.currentTest).id === id) {
@@ -17,14 +20,17 @@ async function getTestData(id) {
     return testData;
 }
 
-function constructFactoidCards(testData) {
-    if (!testData.factoids) return <Spinner />;
+function constructQuestions(questions) {
+    if (!questions) return <Spinner />;
 
-    const factoids = testData.factoids;
+    const questionsCards = questions.map((question, idx) => <li key={idx}>
+        <Markdown 
+            remarkPlugins={[remarkMath]} 
+            rehypePlugins={[rehypeKatex]}
+            allowedElements={['span', 'p', 'em']}>{question.question}</Markdown>
+    </li>);
 
-    const factoidCards = factoids.map((factoid) => <FactoidCard key={factoid.id} id={factoid.id} name={factoid.name} content={factoid.content} />);
-
-    return <>{factoidCards}</>;
+    return <ol>{questionsCards}</ol>;
 }
 
 function generateQuiz(testData, navigate) {
@@ -37,21 +43,23 @@ function generateQuiz(testData, navigate) {
 function GenerateQuizPopup({ref, testData}) {
     const navigate = useNavigate();
 
-    if (!testData.factoids) return <></>;
+    if (!testData.questions) return <></>;
 
     function close() {
         ref.current.classList.remove('open');
     }
 
-    return <div className="quiz-popup" ref={ref}>
-        <form onSubmit={(e) => {e.preventDefault(); generateQuiz(testData, navigate);}}>
-            <caption>
-                <strong>Подготовка к тесту</strong>
-                <CloseBtn onClose={close} />
-            </caption>
-            <SliderInputControl id="questions-cnt" label="Количество вопросов" min={1} max={testData.factoids.length} />
-            <button>Начать</button>
-        </form>
+    return <div className="popup" ref={ref}>
+        <div className="popup-block">
+            <form onSubmit={(e) => {e.preventDefault(); generateQuiz(testData, navigate);}}>
+                <caption>
+                    <strong>Подготовка к тесту</strong>
+                    <CloseBtn onClose={close} />
+                </caption>
+                <SliderInputControl id="questions-cnt" label="Количество вопросов" min={1} max={testData.questions.length} />
+                <button>Начать</button>
+            </form>
+        </div>
     </div>;
 }
 
@@ -100,9 +108,7 @@ export default function TestApp() {
             <Spacer />
 
             <h3>Вопросы</h3>
-            <section>
-                {constructFactoidCards(testData)}
-            </section>
+            {constructQuestions(testData.questions)}
         </main>
     </>;
 }

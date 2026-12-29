@@ -11,7 +11,7 @@ async function readFile(file) {
     });
 }
 
-async function uploadMarkdownFile(file, imgFiles) {
+export async function uploadMarkdownFile(discipline, file) {
     const fileData = await readFile(file);
 
     if (!(fileData.startsWith("data:text/markdown"))) {
@@ -23,15 +23,32 @@ async function uploadMarkdownFile(file, imgFiles) {
 
     const payload = {
         filename: file.name,
+        discipline: discipline,
         content: content
     }
 
-    const response = await apiQuery("/factoid/post-file", payload)
+    const response = await apiQuery("/factoid/post-file", payload);
+    if (!response.created) {
+        throw Error(`Не удалось загрузить файл ${file}. Ответ сервера: \n${response}`);
+    }
+
+    return response.images;
 }
 
-export default async function uploadFiles(mdFiles, imgFiles) {
-    // for (const file of mdFiles) {
-    //     await uploadMarkdownFile(file, imgFiles);
-    // }
-    uploadMarkdownFile(mdFiles[0]);
+export async function uploadImageFile(file) {
+    const fileData = await readFile(file);
+
+    if (!(fileData.startsWith("data:image/"))) {
+        const format = fileData.match("data:(*);");
+        throw new TypeError(`Ожидался тип данных image/*, получен ${format}.`);
+    }
+
+    const content = fileData.replace(RegExp("data:image/(.+?);base64,"), "");
+    
+    const payload = {
+        filename: file.name,
+        content: content
+    }
+
+    const response = await apiQuery("/assets/post-image", payload);
 }

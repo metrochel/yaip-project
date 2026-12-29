@@ -40,7 +40,7 @@ export default function QuizApp() {
             const data = await getTestData(testId);
             if (!data) return; 
 
-            const _quiz = generateQuiz(data, questionsCnt);
+            const _quiz = await generateQuiz(data, questionsCnt);
             setQuiz(_quiz);
             setTestData(data);
             sessionStorage.quiz = JSON.stringify(_quiz);

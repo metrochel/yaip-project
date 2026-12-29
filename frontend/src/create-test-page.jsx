@@ -21,18 +21,16 @@ async function onFormSubmit(questions, navigate) {
         }
     }
 
-    const stringifiedQs = uniqueQs.map((q) => {
-        if (typeof(q) === typeof([])) {
-            return `{${q}}`;
+    const processedQs = uniqueQs.map((q) => {
+        if (q.length == 1) {
+            return {module: q[0]};
         }
-        if (typeof(q) === typeof(0)) {
-            return `${q}`;
+        if (q.length == 2) {
+            return {question: q[0], answer: q[1]};
         }
     });
     
-    const questionIdsStr = stringifiedQs.join(";");
-    
-    const id = await createTest(name, discipline, due, maxGrade, questionIdsStr);
+    const id = await createTest(name, discipline, due, maxGrade, processedQs);
     navigate(`/test/${id}`);
 }
 

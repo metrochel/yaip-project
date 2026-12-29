@@ -11,7 +11,7 @@ export default function KnowledgeApp() {
             setDisciplines(await getDisciplines());
         }
         knowledgePageInit();
-    });
+    }, []);
 
     const disciplineFilter = {};
 

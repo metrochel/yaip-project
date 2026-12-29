@@ -3,6 +3,7 @@ import { Spacer, Spinner } from "./util/common";
 import Markdown from "react-markdown";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import rehypeKatex from "rehype-katex";
 import { apiQuery } from "./util/apireq";
 import { getDisciplines } from "./scripts/loaddisciplines";
@@ -86,7 +87,7 @@ export default function FactoidApp() {
     }
 
     document.title = factoid.name;
-
+    
     return <main>
         <h1>{factoid.name}</h1>
         <h3>{name}</h3>
@@ -94,14 +95,8 @@ export default function FactoidApp() {
         <Spacer />
         <article>
             <Markdown 
-                remarkPlugins={[remarkGfm, remarkMath]}
+                remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
                 rehypePlugins={[rehypeKatex]}
-                components={{
-                    // a(props) {
-                    //     const {href, ...rest} = props;
-                    //     return <Link to={href} {...rest}></Link>; 
-                    // }
-                }}
                 >
                     {factoid.content}
             </Markdown>

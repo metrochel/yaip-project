@@ -1,25 +1,64 @@
-from flask import Flask, Response, request
-import json
-import disciplines_api, tests_api, factoid_api
-import flask_sqlalchemy
+from flask import Flask, Response, request, send_from_directory
+import json, base64, regex, traceback, os.path
+import disciplines_api, tests_api, factoid_api, assets_api
 from datetime import date
-import base64
-
-import traceback
+from common import MethodNotAllowedError, ImproperParamsError
 
 from app import app, db
+
+def allow_method(func, method):
+    if request.method != method:
+        raise MethodNotAllowedError(func, method)
 
 
 def code(status: int): return Response(status=status)
 
+
 def reply(response: str, status=200): 
-    return Response(status=status, response=response, content_type="application/json; charset=utf-8")
+    return Response(status=status, response=json.dumps(response), content_type="application/json; charset=utf-8")
+
+
+def req_url_params(*args: list[str]):
+    params = []
+    for key in args:
+        try:
+            value = request.args.get(key)
+            if value.isnumeric(): value = int(value)
+            elif regex.match(r"\d\d\d\d-\d\d-\d\d", value):
+                value = date.fromisoformat(value)
+            params.append(value)
+        except KeyError:
+            raise ImproperParamsError(key, None)
+        except ValueError:
+            value = request.args.get(key)
+            raise ImproperParamsError(key, value)
+    return tuple(params)
+
+
+def req_body_params(*args: list[str]):
+    params = []
+    body = request.get_json()
+    for key in args:
+        try:
+            value = body[key]
+            if type(value) != type(""):
+                params.append(value)
+                continue
+            if value.isnumeric(): value = int(value)
+            elif regex.match(r"\d\d\d\d-\d\d-\d\d", value):
+                value = date.fromisoformat(value)
+            params.append(value)
+        except KeyError:
+            raise ImproperParamsError(key, None)
+        except ValueError:
+            raise ImproperParamsError(key, body[key])
+    return tuple(params)
+
+
 
 def factoids_handle(func):
     if func == "list":
-        if request.method != "GET":
-            # /factoid/get поддерживает только GET.
-            return code(405)
+        allow_method(func, "GET")
 
         id = request.args.get("discipline")
 
@@ -27,24 +66,20 @@ def factoids_handle(func):
         if factoids_list is None:
             return code(404)
         
-        return reply(json.dumps(factoids_list))
+        return reply(factoids_list)
 
     if func == "get":
-        if request.method != "GET":
-            # /factoid/get поддерживает только GET.
-            return code(405)
+        allow_method(func, "GET")
 
         id = int(request.args.get("id"))
         data = factoid_api.get_factoid(id)
         if data is None:
             return code(404)
         
-        return reply(json.dumps(data))
+        return reply(data)
 
     if func == "get-bulk-names":
-        if request.method != "GET":
-            # /factoid/get-bulk-names поддерживает только GET.
-            return code(405)
+        allow_method(func, "GET")
 
         ids = request.args.get("ids")
         int_vals = []
@@ -55,33 +90,39 @@ def factoids_handle(func):
         data = factoid_api.get_bulk_factoid_names(int_vals)
         found_all = data["foundAll"]
 
-        return reply(json.dumps(data), status=200 if found_all else 404)
+        return reply(data, status=200 if found_all else 404)
 
     if func == "post-file":
-        if request.method != "POST":
-            # /factoid/post-file поддерживает только POST.
-            return code(405)
+        allow_method(func, "POST")
 
         body = request.get_json()
         filename = body["filename"]
         content = base64.b64decode(body["content"]).decode()
         discipline = 11
 
-        result = factoid_api.create_from_file(filename, content, discipline)
+        ids, images = factoid_api.create_from_file(filename, content, discipline)
 
-        if type(result) == type([]):
+        if type(ids) == type([]):
             payload = {
                 "created": True,
-                "ids": result
+                "ids": ids,
+                "images": images
             }
 
-            return reply(json.dumps(payload))
+            return reply(payload)
         return code(500)
-    
+
+    if func == "search":
+        allow_method(func, "GET")
+
+        prompt = request.args.get("prompt")
+        if not prompt:
+            return code(400)
+
+        search_results = factoid_api.search_factoids(prompt)
+        return reply(search_results)
     if func == "create":
-        if request.method != "POST":
-            # /factoid/create поддерживает только POST.
-            return code(405)
+        allow_method(func, "POST")
 
         body = request.get_json()
         name = body["name"]
@@ -96,13 +137,13 @@ def factoids_handle(func):
                 payload = {
                     "created": False
                 }
-                return reply(json.dumps(payload), 400)
+                return reply(payload, 400)
 
             payload = {
                 "created": True,
                 "id": id
             }
-            return reply(json.dumps(payload), 201)
+            return reply(payload, 201)
         except Exception as e:
             print(e)
             return code(500)
@@ -112,17 +153,16 @@ def factoids_handle(func):
 
 def disciplines_handle(func):
     if func == "list":
+        allow_method(func, "GET")
+
         lst = disciplines_api.get_disciplines_list()
         if not lst:
             # Если не найдено дисциплин, вернуть код 204 No Content.
             return code(204)
         
-        jsoned_list = json.dumps(lst, ensure_ascii=False, indent=4)
-        return reply(jsoned_list)
+        return reply(lst)
     elif func == "create":
-        if request.method != 'POST':
-            # /discipline/create поддерживает только POST.
-            return code(405)
+        allow_method(func, "POST")
 
         body = request.get_json()
         name = body['name']
@@ -134,7 +174,7 @@ def disciplines_handle(func):
                 'created': True,
                 'id': discipline_id
             }
-            return reply(json.dumps(payload), 201)
+            return reply(payload, 201)
         except Exception as e:
             print(e)
             return code(500)
@@ -144,20 +184,17 @@ def disciplines_handle(func):
 
 
 def tests_handle(func):
-    print(func)
     if func == "list":
+        allow_method(func, "GET")
         lst = tests_api.list_tests()
         
         if not lst:
             # Если не найдено тестов, вернуть код 204 No Content.
             return code(204)
         
-        jsoned_list = json.dumps(lst, ensure_ascii=False, indent=4)
-        return reply(jsoned_list)
+        return reply(lst)
     if func == "get":
-        if request.method != "GET":
-            # /tests/get поддерживает только метод GET.
-            return code(405)
+        allow_method(func, "GET")
 
         test_id = request.args["id"]
         if test_id is None:
@@ -170,36 +207,55 @@ def tests_handle(func):
             return code(404)
 
         # Найден тест с таким ID, вот его данные.
-        return reply(json.dumps(test_data))
+        return reply(test_data)
     if func == "create":
-        print(request.method)
-        if request.method != "POST":
-            # /tests/create поддерживает только метод POST.
-            return code(405)
+        allow_method(func, "POST")
 
         body = request.get_json()
         name = body["name"]
         discipline = int(body["discipline"])
         due = date.fromisoformat(body["due"])
         max_grade = int(body["maxGrade"])
-        factoids = body["questions"]
+        questions = body["questions"]
 
         try:
-            test_id = tests_api.create_test(name, discipline, due, max_grade, factoids)
+            test_id = tests_api.create_test(name, discipline, due, max_grade, questions)
             payload = {
                 "created": True,
                 "id": test_id
             }
-            print(json.dumps(payload))
-            return reply(json.dumps(payload), 201)
+            return reply(payload, 201)
         except Exception as e:
             print(e)
             payload = {
                 "created": False
             }
-            return reply(json.dumps(payload), 500)
+            return reply(payload, 500)
+    elif func == "generate-quiz":
+        allow_method(func, "GET")
+
+        test_id = int(request.args.get("id"))
+        q_cnt = int(request.args.get("count"))
+
+        quiz = tests_api.generate_quiz(test_id, q_cnt)
+        return reply(quiz)
     else:
         # Если нет такой функции, вернуть 404 Not Found.
+        return code(404)
+
+
+def assets_handle(func):
+    if func == "post-image":
+        body = request.get_json()
+        name = body["filename"]
+        content = base64.b64decode(body["content"])
+
+        assets_api.create_image(name, content)
+        payload = {
+            "created": True
+        }
+        return reply(payload, status=201)
+    else:
         return code(404)
 
 
@@ -209,6 +265,8 @@ def tests_handle(func):
 def api_factoids(func):
     try:
         return factoids_handle(func)
+    except MethodNotAllowedError:
+        return code(405)
     except FileNotFoundError:
         return code(404)
     except Exception as e:
@@ -221,6 +279,8 @@ def api_factoids(func):
 def api_disciplines(func):
     try:
         return disciplines_handle(func)
+    except MethodNotAllowedError:
+        return code(405)
     except FileNotFoundError:
         # Если нет необходимого содержимого, вернуть 404 Not Found.
         return code(404)
@@ -233,9 +293,10 @@ def api_disciplines(func):
 # Маршрут /api/tests
 @app.route("/api/tests/<func>", methods=['GET', 'POST'])
 def api_tests(func):
-    print(func)
     try:
         return tests_handle(func)
+    except MethodNotAllowedError:
+        return code(405)
     except FileNotFoundError:
         # Если нет необходимого содержимого, вернуть 404 Not Found.
         return code(404)
@@ -245,3 +306,22 @@ def api_tests(func):
         return code(500)
 
 
+@app.route("/api/assets/<func>", methods=['POST'])
+def api_assets(func):
+    try:
+        return assets_handle(func)
+    except MethodNotAllowedError:
+        return code(405)
+    except FileNotFoundError:
+        # Если нет необходимого содержимого, вернуть 404 Not Found.
+        return code(404)
+    except Exception as e:
+        # В прочих случаях вернуть 500 Internal Server Error.
+        traceback.print_exception(e)
+        return code(500)
+
+
+# Маршрут /assets
+@app.route("/assets/<path:filename>", methods=['GET'])
+def get_asset(filename):
+    return send_from_directory(app.config['ASSETS_DIR'], filename)

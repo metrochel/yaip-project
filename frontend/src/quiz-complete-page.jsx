@@ -6,7 +6,7 @@ import './style/quizstyle.css';
 
 function Questions({ quiz, results }) {
     const quizElements = quiz.map((q, i) => {
-        const correct = results[i] === q.question.id;
+        const correct = results[i] === q.correct;
         let correctText;
         if (correct) {
             correctText = <em className="correct-text">Правильно</em>
@@ -15,7 +15,7 @@ function Questions({ quiz, results }) {
         }
         return <>
             <h2>Вопрос {i + 1} - {correctText}</h2>
-            <Question key={q.question.id} question={i} quiz={quiz} answer={results[i]} />
+            <Question key={i} question={i} quiz={quiz} userAnswer={results[i]} />
             <Spacer />
         </>
     });
@@ -28,7 +28,7 @@ function Results({ quiz, results }) {
 
     for (let i = 0; i < quiz.length; i++) {
         const question = quiz[i];
-        if (results[i] === question.question.id)
+        if (results[i] === question.correct)
             correct++;
     }
     

@@ -8,6 +8,8 @@ function MarkdownCard({ children }) {
     return <Markdown
         remarkPlugins={[remarkMath]}
         rehypePlugins={[rehypeKatex]}
+        disallowedElements={['a', 'ol', 'ul', 'li']}
+        unwrapDisallowed={true}
         >{children}</Markdown>;
 }
 

@@ -15,6 +15,11 @@ export default defineConfig({
         "target": "https://127.0.0.1:5000",
         "changeOrigin": true,
         secure: false
+      },
+      "/assets": {
+        "target": "https://127.0.0.1:5000",
+        "changeOrigin": true,
+        secure: false
       }
     }
   }

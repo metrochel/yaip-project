@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { NumberInputControl } from './formcontrols';
+import { NumberInputControl, TextInputControl } from './formcontrols';
 import Search from './knowledgesearch';
 import { CloseBtn } from './common';
 
@@ -24,6 +24,9 @@ export default function QuestionCard({ idx, onChange, onRemove }) {
     const tabs = [null, useRef(null), useRef(null), useRef(null)];
     const [activeTab, setActiveTab] = useState(1);
 
+    const qRef = useRef(null);
+    const aRef = useRef(null);
+
     function activateTab(tab) {
         tabs[tab].current.scrollIntoView({container: "nearest", inline: "start"});
         setActiveTab(tab);
@@ -44,8 +47,7 @@ export default function QuestionCard({ idx, onChange, onRemove }) {
         <fieldset>
             <legend>Тип блока вопросов</legend>
             <QuestionRadioButton value="module" label="Модуль" onClick={() => activateTab(1)} />
-            <QuestionRadioButton value="singlefact" label="Одно знание" onClick={() => activateTab(2)} />
-            <QuestionRadioButton value="manyfacts" label="Несколько знаний" onClick={() => activateTab(3)} />
+            <QuestionRadioButton value="custom-q" label="Новый вопрос" onClick={() => activateTab(2)} />
         </fieldset>
         <div className="tabs">
             <QuestionTab ref={tabs[1]}>
@@ -53,13 +55,11 @@ export default function QuestionCard({ idx, onChange, onRemove }) {
                     onChange={(e) => onChange([Number.parseInt(e.target.value)])} />
             </QuestionTab>
             <QuestionTab ref={tabs[2]}>
-                <p>Одно знание</p>
-                <Search />
-            </QuestionTab>
-            <QuestionTab ref={tabs[3]}>
-                <p>Несколько знаний</p>
-                <Search />
-                <AddFactoidBtn />
+                <p>Новый вопрос</p>
+                <TextInputControl id={`question-${idx}`} label="Вопрос" required={activeTab === 2} ref={qRef} 
+                    onChange={(e) => onChange([qRef.current.value, aRef.current.value])}/>
+                <TextInputControl id={`answer-${idx}`} label="Ответ" required={activeTab === 2} ref={aRef} 
+                    onChange={(e) => onChange([qRef.current.value, aRef.current.value])}/>
             </QuestionTab>
             <div></div>
         </div>
